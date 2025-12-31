@@ -61,3 +61,6 @@ This system stores derived feature vectors only. No raw video/audio/biometric im
 - Use **Face** page to enroll 5–10 webcam images. A simple OpenCV pipeline builds a normalized face template per user and scores new captures by cosine similarity (mapped to [0,1]).
 - The **fusion gate** now prefers the real **face score** when available (falls back to checkbox if not).
 - All decisions are written to **data/app.sqlite → auth_logs** and viewable on the **Logs** page.
+
+## Result and Practical Demonstration:
+https://youtu.be/6AVApKvunD0
