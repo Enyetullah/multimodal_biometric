@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Welcome</h2>
+<p>This prototype demonstrates a <strong>multimodal biometric</strong> approach for banking login:
+password (stand-in for physiological factor) + continuous behavioral biometrics (keystroke & mouse).</p>
+<p><a class="btn" href="{{ url_for('register') }}">Create an account</a> <a class="btn secondary" href="{{ url_for('login') }}">Sign in</a></p>
+{% endblock %}

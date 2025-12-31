@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Typing Speed</h2>
+<p>Baseline mean: {{ baseline_mean if baseline_mean else '—' }},
+   std: {{ baseline_std if baseline_std else '—' }}</p>
+
+<textarea id="box" rows="5" style="width:100%" placeholder="Type here for 10 seconds…"></textarea>
+<div id="out">Press Start, then type naturally.</div>
+<button id="enroll">Start & Enroll (10s)</button>
+<button id="check">Start & Check (10s)</button>
+
+<script>
+function startTest(seconds, cb){
+  const box = document.getElementById('box');
+  box.value = ''; box.focus();
+  const t0 = Date.now(); let ended=false;
+  setTimeout(()=>{ if(!ended){ ended=true; const dur=(Date.now()-t0)/1000; cb(box.value.length, dur);} }, seconds*1000);
+}
+
+async function enroll(){
+  document.getElementById('out').innerText = 'Enrolling…';
+  startTest(10, async (len, dur)=>{
+    const cps = dur>0? len/dur : 0;
+    const r = await fetch('{{ url_for("api_typing_enroll") }}', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({cps})});
+    const j = await r.json();
+    document.getElementById('out').innerText = `Enrolled cps=${cps.toFixed(2)}; baseline μ=${(j.baseline_mean||0).toFixed(2)}, σ=${(j.baseline_std||0).toFixed(2)}`;
+  });
+}
+async function check(){
+  document.getElementById('out').innerText = 'Checking…';
+  startTest(10, async (len, dur)=>{
+    const cps = dur>0? len/dur : 0;
+    const r = await fetch('{{ url_for("api_typing_submit") }}', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({cps})});
+    const j = await r.json();
+    document.getElementById('out').innerText = `CPS=${cps.toFixed(2)} ⇒ speed_score=${(j.speed_score||0).toFixed(3)} (closer to 1.0 is more genuine)`;
+  });
+}
+document.getElementById('enroll').onclick = enroll;
+document.getElementById('check').onclick  = check;
+</script>
+{% endblock %}

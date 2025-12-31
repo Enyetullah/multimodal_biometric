@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Facial biometric — enroll & verify</h2>
+<p>Allow camera access. Capture 5–10 enrollment images (good lighting, front-facing). Then try a quick verify.</p>
+
+<div class="alert info"><strong>Enrollment Status:</strong> {{ face_status }}</div>
+
+<div class="alert info" style="margin-top:10px">
+  <strong>Tips for best results:</strong>
+  <ul style="margin:10px 0; padding-left:20px">
+    <li>Ensure good, even lighting on your face</li>
+    <li>Face the camera directly (front-facing)</li>
+    <li>Keep your face uncovered (no masks, sunglasses, or hands)</li>
+    <li>Hold still when capturing</li>
+    <li>Stay at a comfortable distance (not too close or far)</li>
+    <li>Only one person should be in frame</li>
+  </ul>
+</div>
+
+<div class="grid">
+  <div>
+    <video id="cam" autoplay playsinline style="width:100%;max-width:420px;border-radius:12px;border:1px solid #cbd5e1;"></video>
+    <div style="margin-top:10px">
+      <button class="btn" id="start">Start camera</button>
+      <button class="btn secondary" id="stop" disabled>Stop</button>
+    </div>
+  </div>
+  <div>
+    <div class="alert info">Enrollment</div>
+    <button class="btn" id="enroll">Capture & Save</button>
+    <div id="enrollMsg"></div>
+    <div style="height:16px"></div>
+    <div class="alert info">Quick verify</div>
+    <button class="btn" id="verify">Capture & Score</button>
+    <div id="verifyMsg"></div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/face.js') }}"></script>
+<script>
+let stopCam = null;
+const v = document.getElementById('cam');
+
+document.getElementById('start').onclick = async () => {
+  try {
+    stopCam = await FaceCapture.setupCamera(v);
+    document.getElementById('stop').disabled = false;
+    document.getElementById('enrollMsg').innerHTML = '<div class="alert info">Camera ready. Position your face and click Capture.</div>';
+  } catch (e) {
+    alert('Camera error: ' + e.message);
+  }
+};
+
+document.getElementById('stop').onclick = () => {
+  if (stopCam) stopCam();
+  document.getElementById('stop').disabled = true;
+  document.getElementById('enrollMsg').innerHTML = '';
+};
+
+document.getElementById('enroll').onclick = async () => {
+  if (!v.srcObject) { 
+    alert('Start the camera first'); 
+    return; 
+  }
+  
+  document.getElementById('enrollMsg').innerHTML = '<div class="alert info">Processing...</div>';
+  
+  const dataUrl = FaceCapture.snapshotPNG(v);
+  
+  try {
+    const j = await FaceCapture.postJSON("{{ url_for('api_face_enroll') }}", {image: dataUrl});
+    
+    const alertClass = j.ok ? 'success' : 'danger';
+    document.getElementById('enrollMsg').innerHTML = `<div class="alert ${alertClass}">${j.message}</div>`;
+    
+    if (j.ok) {
+      // Reload page after 2 seconds to update enrollment status
+      setTimeout(() => window.location.reload(), 2000);
+    }
+  } catch (e) {
+    document.getElementById('enrollMsg').innerHTML = `<div class="alert danger">Error: ${e.message}</div>`;
+  }
+};
+
+document.getElementById('verify').onclick = async () => {
+  if (!v.srcObject) { 
+    alert('Start the camera first'); 
+    return; 
+  }
+  
+  document.getElementById('verifyMsg').innerHTML = '<div class="alert info">Verifying...</div>';
+  
+  const dataUrl = FaceCapture.snapshotPNG(v);
+  
+  try {
+    const j = await FaceCapture.postJSON("{{ url_for('api_face_score') }}", {image: dataUrl});
+    
+    let alertClass = 'info';
+    if (j.is_match) {
+      alertClass = 'success';
+    } else if (j.face_score < 0.3) {
+      alertClass = 'danger';
+    }
+    
+    const matchText = j.is_match ? '✓ VERIFIED' : '✗ NOT VERIFIED';
+    document.getElementById('verifyMsg').innerHTML = `
+      <div class="alert ${alertClass}">
+        <strong>${matchText}</strong><br/>
+        Score: <strong>${(j.face_score ?? 0).toFixed(3)}</strong><br/>
+        ${j.message}
+      </div>`;
+  } catch (e) {
+    document.getElementById('verifyMsg').innerHTML = `<div class="alert danger">Error: ${e.message}</div>`;
+  }
+};
+</script>
+{% endblock %}

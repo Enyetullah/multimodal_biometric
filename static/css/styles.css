@@ -1,0 +1,142 @@
+/* ===============  LIGHT THEME (classic white)  =============== */
+
+/* Base */
+:root {
+  --bg-page: #f6f7fb;
+  --bg-card: #ffffff;
+  --text-strong: #0f172a;      /* slate-900-ish */
+  --text-muted: #475569;       /* slate-600 */
+  --line: #e5e7eb;
+
+  --brand: #10a6ff;
+  --brand-hover: #0590e0;
+
+  --nav-bg: #0f172a;
+  --nav-fg: #ffffff;
+  --nav-link: #7bd1ff;
+  --nav-link-hover: #b3e6ff;
+
+  --shadow: 0 10px 30px rgba(2, 6, 23, 0.10);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  background: var(--bg-page);
+  color: var(--text-strong);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Header / navbar */
+.header {
+  background: var(--nav-bg);
+  color: var(--nav-fg);
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.header a {
+  color: var(--nav-link);
+  text-decoration: none;
+  margin: 0 10px;
+  font-weight: 500;
+}
+.header a:hover { color: var(--nav-link-hover); }
+
+/* Main container + white card */
+.container {
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+/* If you keep your templates as-is, we’ll always show page content as a card */
+.container > :not(.alert):not(script):not(style) {
+  background: var(--bg-card);
+  color: var(--text-strong);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+/* Optional utility if you wrap content in <div class="card"> */
+.card {
+  background: var(--bg-card);
+  color: var(--text-strong);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+/* Typography inside cards */
+.container h1, .container h2, .container h3, .container h4,
+.container p, .container li, .container label, .container span, .container small {
+  color: var(--text-strong);
+}
+.container p { color: var(--text-muted); }
+
+/* Forms & controls */
+input[type=text], input[type=password], input[type=email], input[type=number], textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  margin: 8px 0 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text-strong);
+}
+
+button, .btn, input[type=submit] {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  background: var(--brand);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover, .btn:hover, input[type=submit]:hover { background: var(--brand-hover); }
+
+.btn.secondary { background: #64748b; }
+.btn.secondary:hover { background: #475569; }
+
+/* Simple grid helper */
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+/* Alerts (flash messages) */
+.alert { padding: 10px 12px; border-radius: 8px; margin: 12px 0; border: 1px solid transparent; }
+.alert.success { background:#ecfdf5; color:#065f46; border-color:#a7f3d0; }
+.alert.info    { background:#eff6ff; color:#1e40af; border-color:#bfdbfe; }
+.alert.warning { background:#fffbeb; color:#92400e; border-color:#fde68a; }
+.alert.danger  { background:#fef2f2; color:#991b1b; border-color:#fecaca; }
+
+/* Code block utility */
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  background: #0b1021;
+  color: #c7d2fe;
+  padding: 10px;
+  border-radius: 8px;
+  overflow: auto;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  color: #64748b;
+  padding: 24px 0 40px;
+}
+
+/* Make sure alerts don’t “steal” the card styling from the first element */
+.container > .alert + * { margin-top: 16px; }
+
+/* Small screens */
+@media (max-width: 640px) {
+  .header a { margin: 0 6px; }
+}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Behavioral model — quick metrics</h2>
+<p>These are very rough estimates at threshold 0.5 computed from stored samples.</p>
+<table border="0" cellpadding="8" cellspacing="0">
+  <tr><th align="left">User</th><th>Samples</th><th>FRR@0.5</th><th>FAR@0.5</th></tr>
+  {% for row in report %}
+    <tr><td>{{ row.user }}</td><td align="center">{{ row.samples }}</td><td align="center">{{ row['FRR@0.5'] }}</td><td align="center">{{ row['FAR@0.5'] }}</td></tr>
+  {% endfor %}
+</table>
+<p class="code">Definitions: FAR = impostors accepted / impostor attempts; FRR = genuine users rejected / genuine attempts.</p>
+{% endblock %}

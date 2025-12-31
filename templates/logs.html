@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Authentication Logs</h2>
+<p>Every fusion decision is recorded with face score, typing speed score, and final decision.</p>
+<table border="0" cellpadding="8" cellspacing="0">
+  <tr>
+    <th align="left">Time</th>
+    <th align="left">User</th>
+    <th>Face</th>
+    <th>Speed</th>
+    <th>Decision</th>
+    <th>Allowed</th>
+    <th>Step-up</th>
+  </tr>
+  {% for row in logs %}
+  <tr>
+    <td>{{ row['ts'] }}</td>
+    <td>{{ row['user'] }}</td>
+    <td align="center">{{ '%.3f'|format(row['face_score'] or 0) }}</td>
+    <td align="center">{{ '%.3f'|format(row['speed_score'] or 0) }}</td>
+    <td align="center">{{ '%.3f'|format(row['decision'] or 0) }}</td>
+    <td align="center">{{ row['allowed'] }}</td>
+    <td align="center">{{ row['step_up'] }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<div class="alert info" style="margin-top:20px">
+  <strong>Formula:</strong> Decision = α × Face + β × Speed<br>
+  <strong>Access granted when:</strong> Decision ≥ Threshold
+</div>
+{% endblock %}

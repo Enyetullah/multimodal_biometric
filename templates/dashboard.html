@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+<p>Welcome! Set up your biometric authentication:</p>
+
+<div style="max-width: 700px;">
+  <h3>Setup Steps:</h3>
+  <ol>
+    <li><strong><a href="{{ url_for('face') }}">Enroll Face Recognition</a></strong> - Capture 5-10 face images with good lighting</li>
+    <li><strong><a href="{{ url_for('typing') }}">Enroll Typing Speed</a></strong> - Establish your typing baseline (5+ samples)</li>
+    <li><strong><a href="{{ url_for('settings') }}">Configure Settings</a></strong> - Choose which factors to use</li>
+    <li><strong><a href="{{ url_for('fusion_gate') }}">Test Authentication</a></strong> - Try the fusion gate</li>
+    <li><strong><a href="{{ url_for('logs') }}">View Logs</a></strong> - See your authentication history</li>
+  </ol>
+
+  <div class="alert info" style="margin-top:30px">
+    <h3>Research Methods</h3>
+    <p>Use Settings to test different authentication combinations:</p>
+    <table border="0" cellpadding="8" cellspacing="0" style="width:100%">
+      <tr style="background: #f8f9fa">
+        <th align="left">Method</th>
+        <th align="left">Configuration</th>
+      </tr>
+      <tr>
+        <td><strong>Method 1:</strong> Password Only</td>
+        <td>Disable both Face & Speed</td>
+      </tr>
+      <tr>
+        <td><strong>Method 2:</strong> Password + Typing</td>
+        <td>Enable Speed, Disable Face</td>
+      </tr>
+      <tr>
+        <td><strong>Method 3:</strong> Password + Face</td>
+        <td>Enable Face, Disable Speed</td>
+      </tr>
+      <tr>
+        <td><strong>Method 4:</strong> Multimodal (Most Secure)</td>
+        <td>Enable both Face & Speed</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="alert info" style="margin-top:20px">
+    <strong>Fusion Formula:</strong> Decision = α × Face + β × Speed<br>
+    <strong>Access Granted When:</strong> Decision ≥ Threshold (default: 0.6)
+  </div>
+</div>
+{% endblock %}

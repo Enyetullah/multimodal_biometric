@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Step-up verification</h2>
+<p>Enter the One-Time Password (OTP) shown below (for demo only):</p>
+<div class="alert info" style="font-size:24px;letter-spacing:2px;"><strong>{{ otp_code }}</strong></div>
+<form method="POST">
+  <input type="text" name="code" placeholder="6-digit code" required />
+  <button class="btn" type="submit">Verify</button>
+</form>
+{% endblock %}

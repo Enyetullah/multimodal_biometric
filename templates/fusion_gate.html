@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Fusion Gate{% endblock %}
+{% block content %}
+<h2>Fusion Gate</h2>
+
+<p>
+  Enabled → Face: {{ 'ON' if enable_face else 'OFF' }},
+  Speed: {{ 'ON' if enable_speed else 'OFF' }}
+</p>
+
+<div id="status" class="alert info">Click "Start checks" to continue.</div>
+<button id="go" class="btn">Start checks</button>
+<button id="testCamera" class="btn secondary" style="margin-left: 10px;">Test Camera Only</button>
+
+<!-- Typing panel (shown only when SPEED is enabled & after you click Start) -->
+<div id="typing-panel" style="display:none; margin-top:16px;">
+  <label for="typingBox" style="display:block; margin:8px 0;">Type here for <span id="tw-secs">{{ typing_window }}</span>s:</label>
+  <textarea id="typingBox" rows="5" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px;" placeholder="Start typing anything here…"></textarea>
+  <div style="margin-top:8px;">
+    <small>Characters typed: <span id="charCount">0</span> • Elapsed: <span id="elapsed">0.0</span>s</small>
+  </div>
+</div>
+
+<script>
+  // Server-provided flags and config
+  const ENABLE_FACE   = {{ (enable_face  | default(false)) | tojson }};
+  const ENABLE_SPEED  = {{ (enable_speed | default(false)) | tojson }};
+  const TYPING_WINDOW = {{ (typing_window | default(10) | int) | tojson }};
+
+  function update(s){ 
+    document.getElementById('status').innerHTML = '<div class="alert info">' + s + '</div>';
+  }
+  
+  function showTypingPanel(){ 
+    document.getElementById('typing-panel').style.display = 'block'; 
+  }
+
+  async function postJSON(url, body) {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    });
+    if (!r.ok) throw new Error((await r.text()) || r.statusText);
+    return r.json();
+  }
+
+  // ---- FACE (optional) ----
+  async function doFace() {
+    if (!ENABLE_FACE) return;
+    update('Accessing camera for face recognition...');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      const video = document.createElement('video');
+      video.srcObject = stream;
+      video.play();
+      
+      // Wait for video to be ready AND give camera time to adjust
+      await new Promise(resolve => {
+        video.onloadedmetadata = () => {
+          setTimeout(resolve, 1500); // Give camera time to adjust lighting
+        };
+      });
+      
+      const c = document.createElement('canvas');
+      c.width = 640;  // Higher resolution
+      c.height = 480;
+      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+      stream.getTracks().forEach(t => t.stop());
+      
+      const dataUrl = c.toDataURL('image/png');
+      const j = await postJSON('{{ url_for("api_face_score") }}', { image: dataUrl });
+      
+      const scoreText = (j.face_score?.toFixed?.(3) ?? 0);
+      const matchText = j.is_match ? '✓ VERIFIED' : '✗ NOT VERIFIED';
+      update('Face: ' + matchText + ' - Score: ' + scoreText + '<br/>' + (j.message || ''));
+      
+      console.log('Face result:', j);
+    } catch (e) {
+      console.error('Face capture error:', e);
+      await postJSON('{{ url_for("api_face_fallback") }}', {});
+      update('⚠️ Camera error: ' + e.message + ' - Using fallback (face score = 0)');
+    }
+  }
+
+  // ---- SPEED (optional) with visible textarea ----
+  async function doSpeed() {
+    if (!ENABLE_SPEED) return { typing_cps: null };
+
+    const box = document.getElementById('typingBox');
+    const charEl = document.getElementById('charCount');
+    const elapsedEl = document.getElementById('elapsed');
+
+    showTypingPanel();
+    box.focus();
+
+    return new Promise(resolve => {
+      let started = false, startTime = 0, chars = 0, timerId = null;
+
+      function tick(){
+        const t = (Date.now() - startTime) / 1000;
+        elapsedEl.textContent = t.toFixed(1);
+      }
+
+      async function finish() {
+        box.removeEventListener('keydown', onKey);
+        if (timerId) clearInterval(timerId);
+        const dur = (Date.now() - startTime) / 1000;
+        const cps = dur > 0 ? chars / dur : 0;
+        if (cps > 0) {
+          try {
+            const result = await postJSON('{{ url_for("api_typing_submit") }}', { cps });
+            update('Typing finished. CPS=' + cps.toFixed(2) + ', Speed Score=' + (result.speed_score?.toFixed?.(3) ?? 0));
+            console.log('Typing result:', result);
+          } catch(e) {
+            console.error('Typing submit error:', e);
+          }
+        }
+        resolve({ typing_cps: cps });
+      }
+
+      function onKey(e){
+        if (e.key.length === 1) {
+          chars++;
+          charEl.textContent = String(chars);
+        }
+        if (!started) {
+          started = true;
+          startTime = Date.now();
+          update('Typing… ' + TYPING_WINDOW + 's remaining');
+          timerId = setInterval(tick, 100);
+          setTimeout(finish, TYPING_WINDOW * 1000);
+        }
+      }
+
+      box.addEventListener('keydown', onKey);
+      update('Click in the text box and start typing. Timer starts on your first keypress.');
+    });
+  }
+
+  // ---- FUSE ----
+  async function fuse() {
+    update('Computing fusion decision...');
+    const f = await postJSON('{{ url_for("api_fuse") }}', {});
+    console.log('Fusion result:', f);
+    
+    if (f.needs_step_up){
+      update('Step-up required (OTP)…');
+      setTimeout(() => {
+        window.location = '{{ url_for("otp") }}';
+      }, 1000);
+    } else if (f.allowed){
+      update('✓ Access granted! Decision score: ' + (f.decision_score?.toFixed?.(3) ?? 0));
+      setTimeout(() => {
+        window.location = '{{ url_for("dashboard") }}';
+      }, 1500);
+    } else {
+      update('✗ Access denied. Decision score: ' + (f.decision_score?.toFixed?.(3) ?? 0));
+      setTimeout(() => {
+        window.location = '{{ url_for("login") }}';
+      }, 2000);
+    }
+  }
+
+  // ---- MAIN FLOW ----
+  document.getElementById('go').onclick = async () => {
+    try {
+      update('Starting authentication checks…');
+      
+      // Run face first
+      await doFace();
+      
+      // Then typing speed
+      await doSpeed();
+      
+      // Finally fuse all scores
+      await fuse();
+    } catch (e) {
+      console.error('Fusion error:', e);
+      update('Error during fusion: ' + e.message);
+    }
+  };
+
+  // ---- TEST CAMERA BUTTON ----
+  document.getElementById('testCamera').onclick = async () => {
+    try {
+      update('Testing camera access...');
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      update('✓ Camera access granted! Camera is working.');
+      stream.getTracks().forEach(t => t.stop());
+    } catch (e) {
+      update('✗ Camera error: ' + e.message + '<br/>Please allow camera access in your browser settings.');
+      console.error('Camera test error:', e);
+    }
+  };
+</script>
+{% endblock %}
