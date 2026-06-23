@@ -1,0 +1,577 @@
+{
+  "info": {
+    "name": "Multimodal Auth API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API tests for the Multimodal Biometric Authentication System."
+  },
+  "item": [
+    {
+      "name": "API-001 Typing Enroll - Valid CPS",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/typing/enroll",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "typing",
+            "enroll"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cps\": 5.2\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('Baseline fields are returned', function () { const r=pm.response.json(); pm.expect(r).to.have.property('ok'); pm.expect(r).to.have.property('baseline_mean'); pm.expect(r).to.have.property('baseline_std'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-003 Typing Submit - Normal CPS",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/typing/submit",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "typing",
+            "submit"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cps\": 5.2\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('speed_score is between 0 and 1', function () { const r=pm.response.json(); pm.expect(r).to.have.property('speed_score'); pm.expect(r.speed_score).to.be.at.least(0); pm.expect(r.speed_score).to.be.at.most(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-004 Typing Submit - Slow CPS",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/typing/submit",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "typing",
+            "submit"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cps\": 1.0\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('speed_score exists', function () { const r=pm.response.json(); pm.expect(r).to.have.property('speed_score'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-005 Typing Submit - Fast CPS",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/typing/submit",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "typing",
+            "submit"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cps\": 20.0\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('speed_score exists', function () { const r=pm.response.json(); pm.expect(r).to.have.property('speed_score'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-006 Face Enroll - Valid Image",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/face/enroll",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "face",
+            "enroll"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"image\": \"{{face_image_data_url}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 or dependency unavailable', function () { pm.expect([200,500]).to.include(pm.response.code); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('Response has ok and message', function () { const r=pm.response.json(); pm.expect(r).to.have.property('ok'); pm.expect(r).to.have.property('message'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-007 Face Enroll - Missing Image",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/face/enroll",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "face",
+            "enroll"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 or dependency unavailable', function () { pm.expect([400,500]).to.include(pm.response.code); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('Response has message', function () { const r=pm.response.json(); pm.expect(r).to.have.property('message'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-008 Face Score - Valid Image",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/face/score",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "face",
+            "score"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"image_data\": \"{{face_image_data_url}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 or service unavailable', function () { pm.expect([200,503]).to.include(pm.response.code); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('Response has ok', function () { const r=pm.response.json(); pm.expect(r).to.have.property('ok'); });",
+              "pm.test('Successful response includes face fields', function () { const r=pm.response.json(); if (r.ok === true) { pm.expect(r).to.have.property('face_score'); pm.expect(r).to.have.property('is_match'); pm.expect(r).to.have.property('processing_time'); pm.expect(r).to.have.property('audit_logged'); } });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-009 Face Score - Missing Image",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/face/score",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "face",
+            "score"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 or service unavailable', function () { pm.expect([400,503]).to.include(pm.response.code); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('Response has ok and message', function () { const r=pm.response.json(); pm.expect(r).to.have.property('ok'); pm.expect(r).to.have.property('message'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-010 Face Score - Invalid Image Data",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/face/score",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "face",
+            "score"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"image_data\": \"not-base64\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 or service unavailable', function () { pm.expect([400,503]).to.include(pm.response.code); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('Response has message', function () { const r=pm.response.json(); pm.expect(r).to.have.property('message'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-011 Face Baseline",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/face/baseline",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "face",
+            "baseline"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 or dependency unavailable', function () { pm.expect([200,500]).to.include(pm.response.code); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('Response has ok', function () { const r=pm.response.json(); pm.expect(r).to.have.property('ok'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-013 Face Motion - One Frame",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/face/score-motion",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "face",
+            "score-motion"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"frames\": [\n    \"{{face_frame_1}}\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 or dependency unavailable', function () { pm.expect([400,500]).to.include(pm.response.code); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('Response has message', function () { const r=pm.response.json(); pm.expect(r).to.have.property('message'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-014 Face Fallback",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/face/fallback",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "face",
+            "fallback"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('Fallback response is correct', function () { const r=pm.response.json(); pm.expect(r.ok).to.eql(true); pm.expect(r.fallback).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-015 Fuse Decision",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "session={{session_cookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/fuse",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "fuse"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "pm.test('Decision fields are returned', function () { const r=pm.response.json(); pm.expect(r).to.have.property('decision_score'); pm.expect(r).to.have.property('allowed'); pm.expect(r).to.have.property('needs_step_up'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

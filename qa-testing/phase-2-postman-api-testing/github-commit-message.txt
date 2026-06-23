@@ -1,0 +1,11 @@
+Add Phase 2 API testing documentation
+
+- Added Postman API test plan
+- Added Postman setup and authentication guide
+- Added API endpoint reference
+- Added positive API test cases
+- Added negative and edge API test cases
+- Added API bug reports and findings
+- Added API execution template
+- Added API test summary report
+- Added Postman collection and local environment
