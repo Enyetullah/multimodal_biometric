@@ -2,11 +2,29 @@
 
 ## Project Overview
 
-This project is a Flask-based research prototype for multimodal authentication. It combines a simulated physiological factor, facial biometric verification, and behavioral biometrics to explore how multiple authentication signals can be fused into a single login decision.
+This project is a Flask-based research prototype for multimodal authentication. It combines facial biometric verification, behavioral biometrics, and decision-level fusion to explore how multiple authentication signals can be used together during login.
 
-The system uses decision-level fusion to combine biometric and behavioral scores. If the main authentication signal passes but the behavioral score looks suspicious, the system triggers a step-up OTP verification flow.
+The prototype includes user registration, login, behavioral enrollment, face enrollment, fusion-based access control, step-up OTP verification, authentication logs, evaluation reporting, and a structured QA testing portfolio.
 
 > This project is a research prototype only. It is not intended for production authentication or real-world biometric security use.
+
+## Application Under Test
+
+The application under test is a local Flask authentication prototype.
+
+```text
+Local URL: http://localhost:5000
+```
+
+The system supports:
+
+- User registration and login
+- Behavioral biometric enrollment
+- Facial biometric enrollment
+- Fusion-based authentication decisions
+- OTP step-up verification
+- Authentication logs
+- Evaluation reporting
 
 ## Main Features
 
@@ -15,13 +33,16 @@ The system uses decision-level fusion to combine biometric and behavioral scores
 - Keystroke dynamics feature collection
 - Mouse movement feature collection
 - One-Class SVM behavioral model per user
-- Facial biometric enrollment using webcam captures
+- Webcam-based facial biometric enrollment
 - Face verification using OpenCV-based processing
 - Decision-level fusion using `D = α·P + β·B`
-- Step-up OTP verification for suspicious login behavior
+- Step-up OTP verification when behavior looks suspicious
 - Authentication decision logging
 - Logs page for reviewing login and fusion outcomes
 - Evaluation page with rough FAR and FRR estimates
+- Manual QA documentation
+- Postman API testing documentation and collection
+- Pytest API automation tests
 
 ## Application Stack
 
@@ -35,14 +56,17 @@ The system uses decision-level fusion to combine biometric and behavioral scores
 | Face Processing | OpenCV |
 | Data Storage | SQLite database and local model files |
 | Frontend | HTML, CSS, JavaScript |
+| API Testing | Postman |
+| Automation Testing | Pytest |
+| Version Control | Git / GitHub |
 
 ## Authentication Flow
 
-The prototype uses three main authentication signals:
+The prototype uses multiple authentication signals.
 
 | Signal | Description |
 |---|---|
-| Physiological factor | Simulated pass/fail score using a checkbox or replaced by face score when available |
+| Physiological factor | Simulated pass/fail score using a checkbox when face score is not available |
 | Facial biometric | Webcam-based face enrollment and verification using OpenCV |
 | Behavioral biometric | Keystroke and mouse behavior scored using a per-user One-Class SVM model |
 
@@ -72,11 +96,11 @@ Create a new account using the registration page.
 
 ### 2. Enroll Behavioral Samples
 
-Go to the enrollment page and collect at least 8 behavioral samples. During each sample, type normally and move the mouse for several seconds so the system can collect keystroke and mouse movement features.
+Go to the enrollment page and collect behavioral samples. During each sample, type normally and move the mouse so the system can collect keystroke and mouse movement features.
 
 ### 3. Enroll Face Samples
 
-Use the Face page to capture several webcam images. The system uses these samples to build a simple face template for the current user.
+Use the Face page to capture webcam images. The system uses these samples to build a simple face template for the current user.
 
 ### 4. Login
 
@@ -109,7 +133,7 @@ These features are used to train a user-specific One-Class SVM model. The model 
 
 The face module allows the user to enroll webcam images and verify a new capture during authentication.
 
-The prototype uses a simple OpenCV-based face processing pipeline. It builds a normalized face template from enrollment samples and compares future captures using cosine similarity.
+The prototype uses a simple OpenCV-based face processing pipeline. It builds a normalized face template from enrollment samples and compares future captures using similarity scoring.
 
 The face score is mapped to a range between 0 and 1 and can be used as the primary physiological score in the fusion gate.
 
@@ -127,7 +151,7 @@ The logs include information such as:
 - Final decision
 - Step-up OTP requirement
 
-Logs are stored in:
+Logs are stored locally in:
 
 ```text
 data/app.sqlite
@@ -139,37 +163,108 @@ Main log table:
 auth_logs
 ```
 
-## Evaluation
+## QA Testing Portfolio
 
-The evaluation page provides rough FAR and FRR estimates using stored authentication samples.
+This repository also includes a structured QA testing portfolio for the Multimodal Biometrics Prototype. The testing work covers manual testing, API testing with Postman, and automated API testing with Pytest.
 
-| Metric | Meaning |
-|---|---|
-| FAR | False Acceptance Rate |
-| FRR | False Rejection Rate |
+### Phase 1: Manual Testing
 
-These metrics are included for experimentation and learning. They should not be treated as production-grade biometric evaluation results.
-
-## Project Structure
+Manual QA documentation is stored in:
 
 ```text
-.
-├── app.py
-├── config.py
-├── requirements.txt
-├── improved_face_recognition.py
-├── face_audit_logger.py
-├── analyze_audit.py
-├── data/
-│   └── app.sqlite
-├── models/
-│   └── user-specific model files
-├── templates/
-├── static/
-└── README.md
+qa-testing/phase-1-manual-testing/
 ```
 
-## Installation
+This phase includes:
+
+- Manual test plan
+- Requirements traceability matrix
+- Functional manual test cases
+- Negative and edge case tests
+- Bug reports and QA findings
+- Regression checklist
+- Test execution template
+- Manual test summary report
+- Screenshots of important test results
+
+Main areas tested:
+
+- User registration
+- Login validation
+- Duplicate email handling
+- Typing baseline enrollment
+- Face enrollment
+- Face verification
+- Fusion decision behavior
+- Settings update flow
+- Error handling
+
+### Phase 2: Postman API Testing
+
+Postman API testing documentation is stored in:
+
+```text
+qa-testing/phase-2-postman-api-testing/
+```
+
+Postman collection and environment files are stored in:
+
+```text
+postman/
+```
+
+This phase includes:
+
+- Postman API test plan
+- Postman setup and authentication notes
+- API endpoints under test
+- Positive API test cases
+- Negative and edge API test cases
+- API bug reports and findings
+- Test execution template
+- API test summary report
+- Screenshots of API test execution
+
+Main API areas tested:
+
+- Authentication protection
+- Typing behavior endpoints
+- Face enrollment and verification endpoints
+- Fusion decision endpoints
+- Negative API behavior
+- Invalid or missing request data
+
+### Phase 3: Pytest API Automation
+
+Pytest API automation files are stored in:
+
+```text
+tests/
+```
+
+Phase 3 documentation is stored in:
+
+```text
+qa-testing/phase-3-pytest-api-automation/
+```
+
+This phase includes:
+
+- Pytest automation test plan
+- Setup and run instructions
+- Automated API test cases
+- Known limitations and blocked tests
+- Execution report template
+- Pytest summary report
+
+Automated test areas include:
+
+- Authentication protection tests
+- Typing API tests
+- Face API negative tests
+- Fusion API tests
+
+## How to Run the Application
 
 ### 1. Clone the Repository
 
@@ -212,6 +307,33 @@ Open the application in your browser:
 http://localhost:5000
 ```
 
+## How to Run the Automated Tests
+
+Install the test requirements:
+
+```bash
+pip install -r requirements-test.txt
+```
+
+Run the Pytest API automation suite:
+
+```bash
+python -m pytest -v
+```
+
+The application should be running locally before executing tests that depend on live endpoints.
+
+## Postman Testing
+
+Import the following files into Postman:
+
+```text
+postman/multimodal-auth-api-tests.postman_collection.json
+postman/multimodal-auth-local.postman_environment.json
+```
+
+Then select the local environment and run the collection against the local Flask application.
+
 ## Configuration
 
 The application supports optional environment variables.
@@ -232,6 +354,81 @@ $env:FUSION_THRESHOLD="0.65"
 python app.py
 ```
 
+## Repository Structure
+
+```text
+.
+├── app.py
+├── config.py
+├── requirements.txt
+├── requirements-test.txt
+├── improved_face_recognition.py
+├── face_audit_logger.py
+├── analyze_audit.py
+├── postman/
+│   ├── multimodal-auth-api-tests.postman_collection.json
+│   └── multimodal-auth-local.postman_environment.json
+├── qa-testing/
+│   ├── phase-1-manual-testing/
+│   │   ├── 01-manual-test-plan.md
+│   │   ├── 02-requirements-traceability-matrix.md
+│   │   ├── 03-manual-test-cases.md
+│   │   ├── 04-negative-and-edge-case-tests.md
+│   │   ├── 05-bug-reports-and-qa-findings.md
+│   │   ├── 06-regression-checklist.md
+│   │   ├── 07-test-execution-template.md
+│   │   ├── 08-manual-test-summary-report.md
+│   │   └── screenshots/
+│   ├── phase-2-postman-api-testing/
+│   │   ├── 00-phase-2-overview.md
+│   │   ├── 01-postman-api-test-plan.md
+│   │   ├── 02-postman-setup-and-authentication.md
+│   │   ├── 03-api-endpoints-under-test.md
+│   │   ├── 04-postman-api-test-cases.md
+│   │   ├── 05-negative-and-edge-api-tests.md
+│   │   ├── 06-postman-bug-reports-and-findings.md
+│   │   ├── 07-postman-test-execution-template.md
+│   │   ├── 08-api-test-summary-report.md
+│   │   └── screenshots/
+│   └── phase-3-pytest-api-automation/
+│       ├── 00-phase-3-overview.md
+│       ├── 01-pytest-test-plan.md
+│       ├── 02-pytest-setup-and-run-instructions.md
+│       ├── 03-automated-test-cases.md
+│       ├── 04-known-limitations-and-blocked-tests.md
+│       ├── 05-pytest-execution-report-template.md
+│       └── 06-pytest-summary-report.md
+├── tests/
+│   ├── conftest.py
+│   ├── test_auth_protection.py
+│   ├── test_face_api_negative.py
+│   ├── test_fusion_api.py
+│   └── test_typing_api.py
+├── data/
+│   └── app.sqlite
+├── models/
+│   └── user-specific model files
+├── templates/
+├── static/
+└── README.md
+```
+
+## Files Not Included in Git
+
+The following files should not be committed because they are local runtime, cache, database, or model artifacts:
+
+```text
+.venv/
+__pycache__/
+.pytest_cache/
+data/app.sqlite
+data/*.csv
+models/*.pkl
+*.pyc
+```
+
+These files can be recreated locally when the project is installed and run.
+
 ## Security and Privacy Notes
 
 This project is designed for local experimentation.
@@ -242,10 +439,11 @@ Important limitations:
 - It does not provide enterprise-grade biometric security
 - The OTP is displayed on the page for demo purposes
 - The face verification method is simplified
-- The FAR and FRR values are rough estimates
-- Data should be treated as sensitive even in a local prototype
+- FAR and FRR values are rough estimates
+- Local database and model files may contain sensitive test data
+- Biometric-related data should be handled carefully even in a prototype
 
-The system stores derived feature vectors and model data. It does not store raw video or audio, but webcam images or derived face data may still be sensitive depending on how the project is configured.
+The system stores derived feature vectors and model data. It does not store raw video or audio, but webcam captures, templates, or derived face data may still be sensitive depending on how the project is configured.
 
 ## Future Improvements
 
@@ -257,13 +455,14 @@ Possible future improvements include:
 - Encrypting biometric templates and model files
 - Improving behavioral feature engineering
 - Adding more detailed evaluation metrics
-- Adding automated tests for authentication flows
+- Expanding automated test coverage
+- Adding GitHub Actions CI for Pytest tests
 - Separating development and production configuration
 - Adding Docker support
 
 ## Final Result
 
-This project demonstrates a working multimodal authentication prototype with decision-level fusion, behavioral modeling, face verification, OTP step-up authentication, logging, and basic evaluation.
+This project combines multimodal authentication research with structured QA testing. It includes a working Flask authentication prototype, facial biometric verification, behavioral biometric modeling, decision-level fusion, OTP step-up authentication, logging, evaluation reporting, manual QA documentation, Postman API testing, and Pytest API automation.
 
 ## Author
 
